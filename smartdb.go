@@ -56,7 +56,7 @@ type ContextTransactor interface {
 
 // Option is a functional option type for configuring SmartDB instances.
 // Options are passed to the New function to customize SmartDB behavior.
-type Option func(*SmartDB)
+type Option func(*SmartDB) error
 
 // SmartDB is the main struct that provides smart database transaction management.
 // It implements both ContextDatabaser and ContextTransactor interfaces and handles
@@ -88,7 +88,9 @@ func New(db ContextDatabaser, opts ...Option) (*SmartDB, error) {
 			return nil, ErrInvalidOption
 		}
 
-		opt(smartDB)
+		if err := opt(smartDB); err != nil {
+			return nil, err
+		}
 	}
 
 	return smartDB, nil
