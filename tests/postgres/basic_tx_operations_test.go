@@ -12,6 +12,7 @@ import (
 	"github.com/yuppyweb/smartdb/tests/helper"
 )
 
+// TestBasicTxOperations tests basic transaction operations: beginning, committing, and rolling back contexts.
 func TestBasicTxOperations(t *testing.T) {
 	ctx := context.Background()
 	log := helper.NewLogger()
@@ -58,6 +59,7 @@ func TestBasicTxOperations(t *testing.T) {
 		t.FailNow()
 	}
 
+	// Test that BeginContext successfully begins a transaction and retrieves it from context.
 	t.Run("BeginContext success", func(t *testing.T) {
 		log.Infof("Starting test: %s", t.Name())
 
@@ -124,6 +126,7 @@ func TestBasicTxOperations(t *testing.T) {
 		log.Infof("Test %s completed successfully", t.Name())
 	})
 
+	// Test that CommitContext successfully commits a transaction with inserted data.
 	t.Run("CommitContext success", func(t *testing.T) {
 		log.Infof("Starting test: %s", t.Name())
 
@@ -208,6 +211,7 @@ func TestBasicTxOperations(t *testing.T) {
 		log.Infof("Test %s completed successfully", t.Name())
 	})
 
+	// Test that RollbackContext successfully rolls back a transaction, discarding inserted data.
 	t.Run("RollbackContext success", func(t *testing.T) {
 		log.Infof("Starting test: %s", t.Name())
 

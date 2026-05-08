@@ -12,16 +12,20 @@ import (
 	"github.com/yuppyweb/smartdb"
 )
 
+// mockGenerator is a simple implementation of the Generator interface for testing purposes.
 type mockSQLResult struct{}
 
+// LastInsertId returns a fixed value for testing.
 func (m *mockSQLResult) LastInsertId() (int64, error) {
 	return 0, nil
 }
 
+// RowsAffected returns a fixed value for testing.
 func (m *mockSQLResult) RowsAffected() (int64, error) {
 	return 0, nil
 }
 
+// Ensure mockSQLResult implements the driver.Result interface.
 type mockContextDatabaser struct {
 	ctx    context.Context
 	opts   *sql.TxOptions
@@ -35,6 +39,7 @@ type mockContextDatabaser struct {
 	err    error
 }
 
+// BeginTx captures the context and options for testing and returns a mock transaction.
 func (m *mockContextDatabaser) BeginTx(ctx context.Context, opts *sql.TxOptions) (*sql.Tx, error) {
 	m.ctx = ctx
 	m.opts = opts
@@ -42,6 +47,7 @@ func (m *mockContextDatabaser) BeginTx(ctx context.Context, opts *sql.TxOptions)
 	return m.sqlTx, m.err
 }
 
+// ExecContext captures the context, query, and arguments for testing and returns a mock result.
 func (m *mockContextDatabaser) ExecContext(
 	ctx context.Context,
 	query string,
@@ -54,12 +60,14 @@ func (m *mockContextDatabaser) ExecContext(
 	return m.result, m.err
 }
 
+// PingContext captures the context for testing and returns a mock error if set.
 func (m *mockContextDatabaser) PingContext(ctx context.Context) error {
 	m.ctx = ctx
 
 	return m.err
 }
 
+// PrepareContext captures the context and query for testing and returns a mock statement.
 func (m *mockContextDatabaser) PrepareContext(
 	ctx context.Context,
 	query string,
@@ -70,6 +78,7 @@ func (m *mockContextDatabaser) PrepareContext(
 	return m.stmt, m.err
 }
 
+// QueryContext captures the context, query, and arguments for testing and returns mock rows.
 func (m *mockContextDatabaser) QueryContext(
 	ctx context.Context,
 	query string,
@@ -82,6 +91,7 @@ func (m *mockContextDatabaser) QueryContext(
 	return m.rows, m.err
 }
 
+// QueryRowContext captures the context, query, and arguments for testing and returns a mock row.
 func (m *mockContextDatabaser) QueryRowContext(
 	ctx context.Context,
 	query string,
@@ -94,8 +104,10 @@ func (m *mockContextDatabaser) QueryRowContext(
 	return m.row
 }
 
+// Ensure mockContextDatabaser implements the ContextDatabaser interface.
 var _ smartdb.ContextDatabaser = (*mockContextDatabaser)(nil)
 
+// TestNewSmartDB_WithoutDB verifies that creating a SmartDB instance with a nil database returns an error.
 func TestNewSmartDB_WithoutDB(t *testing.T) {
 	t.Parallel()
 
@@ -109,6 +121,7 @@ func TestNewSmartDB_WithoutDB(t *testing.T) {
 	}
 }
 
+// TestNewSmartDB_WithOptions verifies that SmartDB can be created with custom options.
 func TestNewSmartDB_WithOptions(t *testing.T) {
 	t.Parallel()
 
@@ -135,6 +148,7 @@ func TestNewSmartDB_WithOptions(t *testing.T) {
 	}
 }
 
+// TestNewSmartDB_WithoutLoger verifies that SmartDB can be created without a logger and all methods work.
 func TestNewSmartDB_WithoutLoger(t *testing.T) {
 	t.Parallel()
 
@@ -160,6 +174,7 @@ func TestNewSmartDB_WithoutLoger(t *testing.T) {
 	_ = smartDB.RollbackContext(context.Background())
 }
 
+// TestNewSmartDB_WithNilOption verifies that creating a SmartDB with a nil option returns an error.
 func TestNewSmartDB_WithNilOption(t *testing.T) {
 	t.Parallel()
 
@@ -175,6 +190,55 @@ func TestNewSmartDB_WithNilOption(t *testing.T) {
 	}
 }
 
+// TestNewSmartDB_WithNilGeneratorOption verifies that creating a SmartDB with a nil generator option returns an error.
+func TestNewSmartDB_WithNilGeneratorOption(t *testing.T) {
+	t.Parallel()
+
+	mockDB := new(mockContextDatabaser)
+
+	_, err := smartdb.New(mockDB, smartdb.WithGenerator(nil))
+	if err == nil {
+		t.Error("expected error when creating SmartDB with nil generator, got nil")
+	}
+
+	if !errors.Is(err, smartdb.ErrNilGenerator) {
+		t.Errorf("expected error %v, got %v", smartdb.ErrNilGenerator, err)
+	}
+}
+
+// TestNewSmartDB_WithNilTxOptionsOption verifies that creating a SmartDB with nil TxOptions returns an error.
+func TestNewSmartDB_WithNilTxOptionsOption(t *testing.T) {
+	t.Parallel()
+
+	mockDB := new(mockContextDatabaser)
+
+	_, err := smartdb.New(mockDB, smartdb.WithTxOptions(nil))
+	if err == nil {
+		t.Error("expected error when creating SmartDB with nil TxOptions, got nil")
+	}
+
+	if !errors.Is(err, smartdb.ErrNilTxOptions) {
+		t.Errorf("expected error %v, got %v", smartdb.ErrNilTxOptions, err)
+	}
+}
+
+// TestNewSmartDB_WithNilLoggerOption verifies that creating a SmartDB with a nil logger option returns an error.
+func TestNewSmartDB_WithNilLoggerOption(t *testing.T) {
+	t.Parallel()
+
+	mockDB := new(mockContextDatabaser)
+
+	_, err := smartdb.New(mockDB, smartdb.WithLogger(nil))
+	if err == nil {
+		t.Error("expected error when creating SmartDB with nil logger, got nil")
+	}
+
+	if !errors.Is(err, smartdb.ErrNilLogger) {
+		t.Errorf("expected error %v, got %v", smartdb.ErrNilLogger, err)
+	}
+}
+
+// TestSmartDB_BeginTx verifies that BeginTx correctly initiates a transaction with optional options.
 func TestSmartDB_BeginTx(t *testing.T) {
 	t.Parallel()
 
@@ -277,6 +341,7 @@ func TestSmartDB_BeginTx(t *testing.T) {
 	}
 }
 
+// TestSmartDB_BeginTx_Error verifies that BeginTx properly handles and wraps errors from the underlying database.
 func TestSmartDB_BeginTx_Error(t *testing.T) {
 	t.Parallel()
 
@@ -347,6 +412,7 @@ func TestSmartDB_BeginTx_Error(t *testing.T) {
 	}
 }
 
+// TestSmartDB_ExecContext verifies that ExecContext properly executes SQL commands with context and arguments.
 func TestSmartDB_ExecContext(t *testing.T) {
 	t.Parallel()
 
@@ -448,6 +514,7 @@ func TestSmartDB_ExecContext(t *testing.T) {
 	}
 }
 
+// TestSmartDB_ExecContext_Error verifies that ExecContext properly handles and logs execution errors.
 func TestSmartDB_ExecContext_Error(t *testing.T) {
 	t.Parallel()
 
@@ -539,6 +606,7 @@ func TestSmartDB_ExecContext_Error(t *testing.T) {
 	}
 }
 
+// TestSmartDB_ExecContext_WithTx verifies that ExecContext works correctly when a transaction context is active.
 func TestSmartDB_ExecContext_WithTx(t *testing.T) {
 	t.Parallel()
 
@@ -648,6 +716,8 @@ func TestSmartDB_ExecContext_WithTx(t *testing.T) {
 	}
 }
 
+// TestSmartDB_ExecContext_WithTxError verifies that ExecContext properly
+// handles and logs errors when a transaction context is active.
 func TestSmartDB_ExecContext_WithTxError(t *testing.T) {
 	t.Parallel()
 
@@ -742,6 +812,7 @@ func TestSmartDB_ExecContext_WithTxError(t *testing.T) {
 	}
 }
 
+// TestSmartDB_PingContext verifies that PingContext checks the database connection with context.
 func TestSmartDB_PingContext(t *testing.T) {
 	t.Parallel()
 
@@ -787,6 +858,7 @@ func TestSmartDB_PingContext(t *testing.T) {
 	}
 }
 
+// TestSmartDB_PingContext_Error verifies that PingContext properly handles and logs connection errors.
 func TestSmartDB_PingContext_Error(t *testing.T) {
 	t.Parallel()
 
@@ -848,6 +920,7 @@ func TestSmartDB_PingContext_Error(t *testing.T) {
 	}
 }
 
+// TestSmartDB_PrepareContext verifies that PrepareContext prepares a statement with context.
 func TestSmartDB_PrepareContext(t *testing.T) {
 	t.Parallel()
 
@@ -921,6 +994,7 @@ func TestSmartDB_PrepareContext(t *testing.T) {
 	}
 }
 
+// TestSmartDB_PrepareContext_Error verifies that PrepareContext properly handles and logs preparation errors.
 func TestSmartDB_PrepareContext_Error(t *testing.T) {
 	t.Parallel()
 
@@ -999,6 +1073,7 @@ func TestSmartDB_PrepareContext_Error(t *testing.T) {
 	}
 }
 
+// TestSmartDB_PrepareContext_WithTx verifies that PrepareContext works correctly when a transaction context is active.
 func TestSmartDB_PrepareContext_WithTx(t *testing.T) {
 	t.Parallel()
 
@@ -1075,6 +1150,8 @@ func TestSmartDB_PrepareContext_WithTx(t *testing.T) {
 	}
 }
 
+// TestSmartDB_PrepareContext_WithTxError verifies that PrepareContext
+// properly handles errors when a transaction context is active.
 func TestSmartDB_PrepareContext_WithTxError(t *testing.T) {
 	t.Parallel()
 
@@ -1156,6 +1233,7 @@ func TestSmartDB_PrepareContext_WithTxError(t *testing.T) {
 	}
 }
 
+// TestSmartDB_QueryContext verifies that QueryContext executes a query and retrieves rows with context.
 func TestSmartDB_QueryContext(t *testing.T) {
 	t.Parallel()
 
@@ -1262,6 +1340,7 @@ func TestSmartDB_QueryContext(t *testing.T) {
 	}
 }
 
+// TestSmartDB_QueryContext_Error verifies that QueryContext properly handles and logs query execution errors.
 func TestSmartDB_QueryContext_Error(t *testing.T) {
 	t.Parallel()
 
@@ -1373,6 +1452,7 @@ func TestSmartDB_QueryContext_Error(t *testing.T) {
 	}
 }
 
+// TestSmartDB_QueryContext_WithTx verifies that QueryContext works correctly when a transaction context is active.
 func TestSmartDB_QueryContext_WithTx(t *testing.T) {
 	t.Parallel()
 
@@ -1482,6 +1562,8 @@ func TestSmartDB_QueryContext_WithTx(t *testing.T) {
 	}
 }
 
+// TestSmartDB_QueryContext_WithTxError verifies that QueryContext properly
+// handles errors when a transaction context is active.
 func TestSmartDB_QueryContext_WithTxError(t *testing.T) {
 	t.Parallel()
 
@@ -1584,6 +1666,7 @@ func TestSmartDB_QueryContext_WithTxError(t *testing.T) {
 	}
 }
 
+// TestSmartDB_QueryRowContext verifies that QueryRowContext executes a query and retrieves a single row with context.
 func TestSmartDB_QueryRowContext(t *testing.T) {
 	t.Parallel()
 
@@ -1686,6 +1769,8 @@ func TestSmartDB_QueryRowContext(t *testing.T) {
 	}
 }
 
+// TestSmartDB_QueryRowContext_WithTx verifies that QueryRowContext works
+// correctly when a transaction context is active.
 func TestSmartDB_QueryRowContext_WithTx(t *testing.T) {
 	t.Parallel()
 
@@ -1791,6 +1876,7 @@ func TestSmartDB_QueryRowContext_WithTx(t *testing.T) {
 	}
 }
 
+// TestSmartDB_BeginContext verifies that BeginContext starts a new transaction context.
 func TestSmartDB_BeginContext(t *testing.T) {
 	t.Parallel()
 
@@ -1862,6 +1948,7 @@ func TestSmartDB_BeginContext(t *testing.T) {
 	}
 }
 
+// TestSmartDB_BeginContext_Error verifies that BeginContext properly handles and logs errors starting a transaction.
 func TestSmartDB_BeginContext_Error(t *testing.T) {
 	t.Parallel()
 
@@ -1923,6 +2010,8 @@ func TestSmartDB_BeginContext_Error(t *testing.T) {
 	}
 }
 
+// TestSmartDB_BeginContext_WithTx verifies that BeginContext works correctly
+// when called within an existing transaction context.
 func TestSmartDB_BeginContext_WithTx(t *testing.T) {
 	t.Parallel()
 
@@ -2004,6 +2093,8 @@ func TestSmartDB_BeginContext_WithTx(t *testing.T) {
 	}
 }
 
+// TestSmartDB_BeginContext_WithTxSavepointNameError verifies that
+// BeginContext properly handles savepoint name generation errors.
 func TestSmartDB_BeginContext_WithTxSavepointNameError(t *testing.T) {
 	t.Parallel()
 
@@ -2067,6 +2158,8 @@ func TestSmartDB_BeginContext_WithTxSavepointNameError(t *testing.T) {
 	}
 }
 
+// TestSmartDB_BeginContext_WithTxNewSavepointError verifies that
+// BeginContext properly handles savepoint creation errors.
 func TestSmartDB_BeginContext_WithTxNewSavepointError(t *testing.T) {
 	t.Parallel()
 
@@ -2153,6 +2246,7 @@ func TestSmartDB_BeginContext_WithTxNewSavepointError(t *testing.T) {
 	}
 }
 
+// TestSmartDB_CommitContext verifies that CommitContext commits the transaction or savepoint in the context.
 func TestSmartDB_CommitContext(t *testing.T) {
 	t.Parallel()
 
@@ -2206,6 +2300,7 @@ func TestSmartDB_CommitContext(t *testing.T) {
 	}
 }
 
+// TestSmartDB_CommitContext_Error verifies that CommitContext properly handles and logs commit errors.
 func TestSmartDB_CommitContext_Error(t *testing.T) {
 	t.Parallel()
 
@@ -2266,6 +2361,7 @@ func TestSmartDB_CommitContext_Error(t *testing.T) {
 	}
 }
 
+// TestSmartDB_CommitContext_NoTx verifies that CommitContext handles the case when no transaction is in the context.
 func TestSmartDB_CommitContext_NoTx(t *testing.T) {
 	t.Parallel()
 
@@ -2315,6 +2411,7 @@ func TestSmartDB_CommitContext_NoTx(t *testing.T) {
 	}
 }
 
+// TestSmartDB_RollbackContext verifies that RollbackContext rolls back the transaction or savepoint in the context.
 func TestSmartDB_RollbackContext(t *testing.T) {
 	t.Parallel()
 
@@ -2368,6 +2465,7 @@ func TestSmartDB_RollbackContext(t *testing.T) {
 	}
 }
 
+// TestSmartDB_RollbackContext_Error verifies that RollbackContext properly handles and logs rollback errors.
 func TestSmartDB_RollbackContext_Error(t *testing.T) {
 	t.Parallel()
 
@@ -2428,6 +2526,8 @@ func TestSmartDB_RollbackContext_Error(t *testing.T) {
 	}
 }
 
+// TestSmartDB_RollbackContext_NoTx verifies that RollbackContext handles
+// the case when no transaction is in the context.
 func TestSmartDB_RollbackContext_NoTx(t *testing.T) {
 	t.Parallel()
 
@@ -2477,10 +2577,13 @@ func TestSmartDB_RollbackContext_NoTx(t *testing.T) {
 	}
 }
 
+// mockDriver is a simple implementation of the driver.Driver interface
+// that allows us to control the behavior of database connections for testing purposes.
 type mockDriver struct {
 	pull map[string]driver.Conn
 }
 
+// Open retrieves a connection from the pull map based on the provided name.
 func (d *mockDriver) Open(name string) (driver.Conn, error) {
 	mockDriverMu.Lock()
 	defer mockDriverMu.Unlock()
@@ -2493,6 +2596,8 @@ func (d *mockDriver) Open(name string) (driver.Conn, error) {
 	return conn, nil
 }
 
+// mockDriverConn is a simple implementation of the driver.Conn interface
+// that allows us to control the behavior of database connections for testing purposes.
 type mockDriverConn struct {
 	ctx    context.Context
 	query  string
@@ -2501,18 +2606,22 @@ type mockDriverConn struct {
 	err    error
 }
 
+// Prepare is a no-op for the mock driver connection since we are only testing ExecContext.
 func (c *mockDriverConn) Prepare(string) (driver.Stmt, error) {
 	return nil, nil
 }
 
+// Close is a no-op for the mock driver connection since we are not managing any real resources.
 func (c *mockDriverConn) Close() error {
 	return nil
 }
 
+// Begin is a no-op for the mock driver connection since we are not managing real transactions in this test.
 func (c *mockDriverConn) Begin() (driver.Tx, error) {
 	return nil, nil
 }
 
+// ExecContext captures the context, query, and arguments passed to it and returns the predefined result and error.
 func (c *mockDriverConn) ExecContext(
 	ctx context.Context,
 	query string,
@@ -2530,11 +2639,17 @@ func (c *mockDriverConn) ExecContext(
 }
 
 var (
-	mockDriverOnce     sync.Once
+	// mockDriverOnce ensures that the mock driver is registered with the database/sql package only once.
+	mockDriverOnce sync.Once
+
+	// mockDriverConnPull stores mock driver connections for testing purposes.
 	mockDriverConnPull map[string]driver.Conn
-	mockDriverMu       sync.Mutex
+
+	// mockDriverMu protects access to the mockDriverConnPull map.
+	mockDriverMu sync.Mutex
 )
 
+// registerMockDriver registers the mock driver with the database/sql package, ensuring it is only registered once.
 func registerMockDriver() {
 	mockDriverOnce.Do(func() {
 		mockDriverConnPull = make(map[string]driver.Conn)
@@ -2547,6 +2662,8 @@ func registerMockDriver() {
 	})
 }
 
+// openMockDBConn creates a new sql.DB instance using the mock driver
+// and returns it along with the associated mock driver connection for testing purposes.
 func openMockDBConn(t *testing.T) (*sql.DB, *mockDriverConn) {
 	t.Helper()
 

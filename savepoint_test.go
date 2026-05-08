@@ -12,6 +12,7 @@ import (
 	"github.com/yuppyweb/smartdb"
 )
 
+// TestNewSavepoint_EmptyName verifies that creating a savepoint with an empty name returns an error.
 func TestNewSavepoint_EmptyName(t *testing.T) {
 	t.Parallel()
 
@@ -61,6 +62,7 @@ func TestNewSavepoint_EmptyName(t *testing.T) {
 	}
 }
 
+// TestNewSavepoint_LongName verifies that creating a savepoint with a name exceeding 32 characters returns an error.
 func TestNewSavepoint_LongName(t *testing.T) {
 	t.Parallel()
 
@@ -142,6 +144,7 @@ func TestNewSavepoint_LongName(t *testing.T) {
 	}
 }
 
+// TestNewSavepoint_NotMatchName verifies that creating a savepoint with an invalid name format returns an error.
 func TestNewSavepoint_NotMatchName(t *testing.T) {
 	t.Parallel()
 
@@ -227,6 +230,7 @@ func TestNewSavepoint_NotMatchName(t *testing.T) {
 	}
 }
 
+// TestNewSavepoint_NilTx verifies that creating a savepoint with a nil transaction returns an error.
 func TestNewSavepoint_NilTx(t *testing.T) {
 	t.Parallel()
 
@@ -279,6 +283,7 @@ func TestNewSavepoint_NilTx(t *testing.T) {
 	}
 }
 
+// TestNewSavepoint_WithLogger verifies that a savepoint created with a logger logs the savepoint creation.
 func TestNewSavepoint_WithLogger(t *testing.T) {
 	t.Parallel()
 
@@ -338,6 +343,7 @@ func TestNewSavepoint_WithLogger(t *testing.T) {
 	}
 }
 
+// TestNewSavepoint_WithoutLogger verifies that a savepoint can be created without a logger.
 func TestNewSavepoint_WithoutLogger(t *testing.T) {
 	t.Parallel()
 
@@ -364,6 +370,7 @@ func TestNewSavepoint_WithoutLogger(t *testing.T) {
 	}
 }
 
+// TestNewSavepoint_ExecError verifies that errors during savepoint execution are properly handled and wrapped.
 func TestNewSavepoint_ExecError(t *testing.T) {
 	t.Parallel()
 
@@ -427,6 +434,7 @@ func TestNewSavepoint_ExecError(t *testing.T) {
 	}
 }
 
+// TestSavepoint_Commit verifies that committing a savepoint releases it and logs the operation.
 func TestSavepoint_Commit(t *testing.T) {
 	t.Parallel()
 
@@ -494,6 +502,7 @@ func TestSavepoint_Commit(t *testing.T) {
 	}
 }
 
+// TestSavepoint_Commit_ExecError verifies that errors during savepoint commit are properly handled and wrapped.
 func TestSavepoint_Commit_ExecError(t *testing.T) {
 	t.Parallel()
 
@@ -576,6 +585,7 @@ func TestSavepoint_Commit_ExecError(t *testing.T) {
 	}
 }
 
+// TestSavepoint_Commit_AfterCommit verifies that Commit properly handles being called after already committing.
 func TestSavepoint_Commit_AfterCommit(t *testing.T) {
 	t.Parallel()
 
@@ -688,6 +698,7 @@ func TestSavepoint_Commit_AfterCommit(t *testing.T) {
 	}
 }
 
+// TestSavepoint_Commit_AfterRollback verifies that Commit properly handles being called after already rolling back.
 func TestSavepoint_Commit_AfterRollback(t *testing.T) {
 	t.Parallel()
 
@@ -804,6 +815,7 @@ func TestSavepoint_Commit_AfterRollback(t *testing.T) {
 	}
 }
 
+// TestSavepoint_Commit_ConcurrentCommit verifies that concurrent Commit calls are properly synchronized.
 func TestSavepoint_Commit_ConcurrentCommit(t *testing.T) {
 	t.Parallel()
 
@@ -860,6 +872,7 @@ func TestSavepoint_Commit_ConcurrentCommit(t *testing.T) {
 	}
 }
 
+// TestSavepoint_ExecContext verifies that ExecContext executes a query within the savepoint context.
 func TestSavepoint_ExecContext(t *testing.T) {
 	t.Parallel()
 
@@ -958,6 +971,7 @@ func TestSavepoint_ExecContext(t *testing.T) {
 	}
 }
 
+// TestSavepoint_ExecContext_ExecError verifies that ExecContext properly handles execution errors.
 func TestSavepoint_ExecContext_ExecError(t *testing.T) {
 	t.Parallel()
 
@@ -1060,6 +1074,7 @@ func TestSavepoint_ExecContext_ExecError(t *testing.T) {
 	}
 }
 
+// TestSavepoint_ExecContext_AfterCommit verifies that ExecContext properly handles being called after commit.
 func TestSavepoint_ExecContext_AfterCommit(t *testing.T) {
 	t.Parallel()
 
@@ -1142,6 +1157,7 @@ func TestSavepoint_ExecContext_AfterCommit(t *testing.T) {
 	}
 }
 
+// TestSavepoint_ExecContext_AfterRollback verifies that ExecContext properly handles being called after rollback.
 func TestSavepoint_ExecContext_AfterRollback(t *testing.T) {
 	t.Parallel()
 
@@ -1224,6 +1240,7 @@ func TestSavepoint_ExecContext_AfterRollback(t *testing.T) {
 	}
 }
 
+// TestSavepoint_ExecContext_ConcurrentExec verifies that concurrent ExecContext calls are properly handled.
 func TestSavepoint_ExecContext_ConcurrentExec(t *testing.T) {
 	t.Parallel()
 
@@ -1294,6 +1311,7 @@ func TestSavepoint_ExecContext_ConcurrentExec(t *testing.T) {
 	}
 }
 
+// TestSavepoint_PrepareContext verifies that PrepareContext prepares a statement within the savepoint context.
 func TestSavepoint_PrepareContext(t *testing.T) {
 	t.Parallel()
 
@@ -1376,6 +1394,7 @@ func TestSavepoint_PrepareContext(t *testing.T) {
 	}
 }
 
+// TestSavepoint_PrepareContext_PrepareError verifies that PrepareContext properly handles preparation errors.
 func TestSavepoint_PrepareContext_PrepareError(t *testing.T) {
 	t.Parallel()
 
@@ -1466,6 +1485,7 @@ func TestSavepoint_PrepareContext_PrepareError(t *testing.T) {
 	}
 }
 
+// TestSavepoint_PrepareContext_AfterCommit verifies that PrepareContext properly handles being called after commit.
 func TestSavepoint_PrepareContext_AfterCommit(t *testing.T) {
 	t.Parallel()
 
@@ -1544,6 +1564,7 @@ func TestSavepoint_PrepareContext_AfterCommit(t *testing.T) {
 	}
 }
 
+// TestSavepoint_PrepareContext_AfterRollback verifies that PrepareContext properly handles being called after rollback.
 func TestSavepoint_PrepareContext_AfterRollback(t *testing.T) {
 	t.Parallel()
 
@@ -1622,6 +1643,7 @@ func TestSavepoint_PrepareContext_AfterRollback(t *testing.T) {
 	}
 }
 
+// TestSavepoint_PrepareContext_ConcurrentPrepare verifies that concurrent PrepareContext calls are properly handled.
 func TestSavepoint_PrepareContext_ConcurrentPrepare(t *testing.T) {
 	t.Parallel()
 
@@ -1699,6 +1721,7 @@ func TestSavepoint_PrepareContext_ConcurrentPrepare(t *testing.T) {
 	}
 }
 
+// TestSavepoint_QueryContext verifies that QueryContext executes a query within the savepoint context.
 func TestSavepoint_QueryContext(t *testing.T) {
 	t.Parallel()
 
@@ -1797,6 +1820,7 @@ func TestSavepoint_QueryContext(t *testing.T) {
 	}
 }
 
+// TestSavepoint_QueryContext_QueryError verifies that QueryContext properly handles query errors.
 func TestSavepoint_QueryContext_QueryError(t *testing.T) {
 	t.Parallel()
 
@@ -1903,6 +1927,7 @@ func TestSavepoint_QueryContext_QueryError(t *testing.T) {
 	}
 }
 
+// TestSavepoint_QueryContext_AfterCommit verifies that QueryContext properly handles being called after commit.
 func TestSavepoint_QueryContext_AfterCommit(t *testing.T) {
 	t.Parallel()
 
@@ -1985,6 +2010,7 @@ func TestSavepoint_QueryContext_AfterCommit(t *testing.T) {
 	}
 }
 
+// TestSavepoint_QueryContext_AfterRollback verifies that QueryContext properly handles being called after rollback.
 func TestSavepoint_QueryContext_AfterRollback(t *testing.T) {
 	t.Parallel()
 
@@ -2067,6 +2093,7 @@ func TestSavepoint_QueryContext_AfterRollback(t *testing.T) {
 	}
 }
 
+// TestSavepoint_QueryContext_ConcurrentQuery verifies that concurrent QueryContext calls are properly handled.
 func TestSavepoint_QueryContext_ConcurrentQuery(t *testing.T) {
 	t.Parallel()
 
@@ -2137,6 +2164,8 @@ func TestSavepoint_QueryContext_ConcurrentQuery(t *testing.T) {
 	}
 }
 
+// TestSavepoint_QueryRowContext verifies that QueryRowContext executes a query
+// and returns a single row within the savepoint context.
 func TestSavepoint_QueryRowContext(t *testing.T) {
 	t.Parallel()
 
@@ -2231,6 +2260,7 @@ func TestSavepoint_QueryRowContext(t *testing.T) {
 	}
 }
 
+// TestSavepoint_QueryRowContext_AfterCommit verifies that QueryRowContext properly handles being called after commit.
 func TestSavepoint_QueryRowContext_AfterCommit(t *testing.T) {
 	t.Parallel()
 
@@ -2308,6 +2338,8 @@ func TestSavepoint_QueryRowContext_AfterCommit(t *testing.T) {
 	}
 }
 
+// TestSavepoint_QueryRowContext_AfterRollback verifies that QueryRowContext
+// properly handles being called after rollback.
 func TestSavepoint_QueryRowContext_AfterRollback(t *testing.T) {
 	t.Parallel()
 
@@ -2385,6 +2417,7 @@ func TestSavepoint_QueryRowContext_AfterRollback(t *testing.T) {
 	}
 }
 
+// TestSavepoint_QueryRowContext_ConcurrentQuery verifies that concurrent QueryRowContext calls are properly handled.
 func TestSavepoint_QueryRowContext_ConcurrentQuery(t *testing.T) {
 	t.Parallel()
 
@@ -2463,6 +2496,7 @@ func TestSavepoint_QueryRowContext_ConcurrentQuery(t *testing.T) {
 	}
 }
 
+// TestSavepoint_Rollback verifies that rolling back a savepoint releases it and logs the operation.
 func TestSavepoint_Rollback(t *testing.T) {
 	t.Parallel()
 
@@ -2526,6 +2560,7 @@ func TestSavepoint_Rollback(t *testing.T) {
 	}
 }
 
+// TestSavepoint_Rollback_ExecError verifies that Rollback properly handles execution errors.
 func TestSavepoint_Rollback_ExecError(t *testing.T) {
 	t.Parallel()
 
@@ -2608,6 +2643,7 @@ func TestSavepoint_Rollback_ExecError(t *testing.T) {
 	}
 }
 
+// TestSavepoint_Rollback_AfterCommit verifies that Rollback properly handles being called after already committing.
 func TestSavepoint_Rollback_AfterCommit(t *testing.T) {
 	t.Parallel()
 
@@ -2682,6 +2718,7 @@ func TestSavepoint_Rollback_AfterCommit(t *testing.T) {
 	}
 }
 
+// TestSavepoint_Rollback_AfterRollback verifies that Rollback properly handles being called after already rolling back.
 func TestSavepoint_Rollback_AfterRollback(t *testing.T) {
 	t.Parallel()
 
@@ -2756,6 +2793,7 @@ func TestSavepoint_Rollback_AfterRollback(t *testing.T) {
 	}
 }
 
+// TestSavepoint_Rollback_ConcurrentRollback verifies that concurrent Rollback calls are properly synchronized.
 func TestSavepoint_Rollback_ConcurrentRollback(t *testing.T) {
 	t.Parallel()
 

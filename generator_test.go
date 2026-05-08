@@ -18,6 +18,7 @@ func (m *mockGenerator) SavepointName() (string, error) {
 
 var _ smartdb.Generator = (*mockGenerator)(nil)
 
+// TestGenerator_SavepointName verifies that the Generator creates unique savepoint names within the 32 character limit.
 func TestGenerator_SavepointName(t *testing.T) {
 	t.Parallel()
 
@@ -48,6 +49,7 @@ func TestGenerator_SavepointName(t *testing.T) {
 	}
 }
 
+// TestGenerator_SavepointName_Error verifies that the Generator properly handles errors from the random source.
 func TestGenerator_SavepointName_Error(t *testing.T) {
 	t.Parallel()
 

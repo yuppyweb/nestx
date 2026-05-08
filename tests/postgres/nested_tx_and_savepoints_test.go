@@ -12,6 +12,7 @@ import (
 	"github.com/yuppyweb/smartdb/tests/helper"
 )
 
+// TestNestedTxAndSavepoints tests nested transactions and savepoints, including multiple nesting levels and rollback scenarios.
 func TestNestedTxAndSavepoints(t *testing.T) {
 	ctx := context.Background()
 	log := helper.NewLogger()
@@ -58,6 +59,7 @@ func TestNestedTxAndSavepoints(t *testing.T) {
 		t.FailNow()
 	}
 
+	// Test that both outer and inner transactions can be committed, persisting all changes.
 	t.Run("Nested transaction commit both", func(t *testing.T) {
 		log.Infof("Starting test: %s", t.Name())
 
@@ -171,6 +173,7 @@ func TestNestedTxAndSavepoints(t *testing.T) {
 		log.Infof("Test %s completed successfully", t.Name())
 	})
 
+	// Test that rolling back inner transaction preserves outer transaction changes.
 	t.Run("Nested transaction rollback inner", func(t *testing.T) {
 		log.Infof("Starting test: %s", t.Name())
 
@@ -284,6 +287,7 @@ func TestNestedTxAndSavepoints(t *testing.T) {
 		log.Infof("Test %s completed successfully", t.Name())
 	})
 
+	// Test that rolling back outer transaction discards all changes including committed inner transaction.
 	t.Run("Nested transaction rollback outer", func(t *testing.T) {
 		log.Infof("Starting test: %s", t.Name())
 
@@ -397,6 +401,7 @@ func TestNestedTxAndSavepoints(t *testing.T) {
 		log.Infof("Test %s completed successfully", t.Name())
 	})
 
+	// Test that multiple nesting levels work correctly with selective rollback at intermediate levels.
 	t.Run("Nested transaction multiple nested levels", func(t *testing.T) {
 		log.Infof("Starting test: %s", t.Name())
 
