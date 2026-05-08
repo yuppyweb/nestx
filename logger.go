@@ -29,4 +29,5 @@ func (*NopLogger) Debug(context.Context, string, ...any) {}
 // Error logs an error message (no-op).
 func (*NopLogger) Error(context.Context, error, ...any) {}
 
+// Ensure NopLogger implements the Logger interface.
 var _ Logger = (*NopLogger)(nil)

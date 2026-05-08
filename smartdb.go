@@ -304,6 +304,9 @@ func (s *SmartDB) RollbackContext(ctx context.Context) error {
 }
 
 var (
-	_ ContextDatabaser  = (*SmartDB)(nil)
+	// Ensure SmartDB implements ContextDatabaser interface at compile time.
+	_ ContextDatabaser = (*SmartDB)(nil)
+
+	// Ensure SmartDB implements ContextTransactor interface at compile time.
 	_ ContextTransactor = (*SmartDB)(nil)
 )
