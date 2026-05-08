@@ -4,7 +4,7 @@
 [![Go Report Card](https://goreportcard.com/badge/github.com/yuppyweb/smartdb)](https://goreportcard.com/report/github.com/yuppyweb/smartdb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-**SmartDB** is a Go library for context-based transaction management. It's a decorator for the standard database/sql.DB package that implements context-aware database methods and provides seamless transaction management through Go's context, handling nested transactions automatically using savepoints.
+**SmartDB** is a Go library for context-based transaction management. It's a decorator for the standard `database/sql.DB` package that implements context-aware database methods and provides seamless transaction management through Go's context, handling nested transactions automatically using savepoints.
 
 ## ✨ Features
 
