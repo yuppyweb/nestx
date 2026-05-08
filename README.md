@@ -2,10 +2,22 @@
 
 [![Go Version](https://img.shields.io/github/go-mod/go-version/yuppyweb/smartdb)](https://github.com/yuppyweb/smartdb)
 [![Go Report Card](https://goreportcard.com/badge/github.com/yuppyweb/smartdb)](https://goreportcard.com/report/github.com/yuppyweb/smartdb)
-[![Downloads](https://img.shields.io/github/downloads/yuppyweb/smartdb/total.svg)](https://github.com/yuppyweb/smartdb/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-SmartDB is a Go library for context-based transaction management. It's a decorator for the standard database/sql.DB package that implements context-aware database methods and provides seamless transaction management through Go's context, handling nested transactions automatically using savepoints.
+**SmartDB** is a Go library for context-based transaction management. It's a decorator for the standard database/sql.DB package that implements context-aware database methods and provides seamless transaction management through Go's context, handling nested transactions automatically using savepoints.
+
+## ✨ Features
+
+✅ Automatic nested transaction handling with savepoints  
+✅ Context-based transaction management  
+✅ Complete thread safety with proper synchronization  
+✅ Pluggable logging system  
+✅ Automatic savepoint naming (unique, SQL-compliant)  
+✅ Flexible configuration through functional options  
+✅ Unified transaction interface (tx and savepoints)  
+✅ Comprehensive error handling (15+ error types)  
+✅ Database agnostic (PostgreSQL, MySQL, SQLite, etc.)  
+✅ Full query method support (ExecContext, QueryContext, QueryRowContext, PrepareContext, PingContext)  
 
 ## 📦 Installation
 
@@ -178,7 +190,95 @@ type Logger interface {
 Creates a new SmartDB instance:
 
 ```go
-sdb, err := smartdb.New(sqlDB, smartdb.WithTraceLevel())
+sdb, err := smartdb.New(sqlDB)
+// With options:
+sdb, err := smartdb.New(sqlDB, smartdb.WithLogger(myLogger))
+```
+
+#### `BeginTx(ctx context.Context, opts *sql.TxOptions) (*sql.Tx, error)`
+Begins a new SQL transaction with the specified options:
+
+```go
+tx, err := sdb.BeginTx(ctx, &sql.TxOptions{
+    Isolation: sql.LevelSerializable,
+})
+```
+
+#### `ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)`
+Executes a query without returning rows. Uses transaction if present in context:
+
+```go
+result, err := sdb.ExecContext(ctx, "INSERT INTO users (name) VALUES ($1)", "Alice")
+rowsAffected, _ := result.RowsAffected()
+```
+
+#### `QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)`
+Executes a query and returns rows:
+
+```go
+rows, err := sdb.QueryContext(ctx, "SELECT id, name FROM users WHERE id = $1", 1)
+defer rows.Close()
+for rows.Next() {
+    var id int
+    var name string
+    rows.Scan(&id, &name)
+}
+```
+
+#### `QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row`
+Executes a query expected to return at most one row:
+
+```go
+var name string
+err := sdb.QueryRowContext(ctx, "SELECT name FROM users WHERE id = $1", 1).Scan(&name)
+```
+
+#### `PrepareContext(ctx context.Context, query string) (*sql.Stmt, error)`
+Prepares a statement for later execution:
+
+```go
+stmt, err := sdb.PrepareContext(ctx, "INSERT INTO users (name) VALUES ($1)")
+defer stmt.Close()
+// Use the prepared statement multiple times
+```
+
+#### `PingContext(ctx context.Context) error`
+Verifies the database connection is still alive:
+
+```go
+if err := sdb.PingContext(ctx); err != nil {
+    log.Fatal("Database connection lost:", err)
+}
+```
+
+#### `BeginContext(ctx context.Context) (context.Context, error)`
+Begins a transaction or savepoint and returns a new context:
+
+```go
+txCtx, err := sdb.BeginContext(ctx)
+defer sdb.RollbackContext(txCtx) // Rollback on panic/error
+// ... perform operations ...
+if err := sdb.CommitContext(txCtx); err != nil {
+    log.Fatal(err)
+}
+```
+
+#### `CommitContext(ctx context.Context) error`
+Commits the transaction or savepoint in the context:
+
+```go
+if err := sdb.CommitContext(txCtx); err != nil {
+    log.Fatal(err)
+}
+```
+
+#### `RollbackContext(ctx context.Context) error`
+Rolls back the transaction or savepoint in the context:
+
+```go
+if err := sdb.RollbackContext(txCtx); err != nil {
+    log.Fatal(err)
+}
 ```
 
 #### `WithLogger(logger Logger) Option`
@@ -197,36 +297,37 @@ sdb, _ := smartdb.New(db, smartdb.WithTxOptions(&sql.TxOptions{
 }))
 ```
 
-#### `WithGenerator(generator *Generator) Option`
+#### `WithGenerator(generator Generator) Option`
 Sets a custom savepoint name generator:
 
 ```go
 sdb, _ := smartdb.New(db, smartdb.WithGenerator(smartdb.NewGenerator(nil)))
 ```
 
+#### `NewGenerator(reader func([]byte) (int, error)) Generator`
+Creates a new savepoint name generator with optional custom random reader:
+
 ## ⚠️ Error Handling
 
 SmartDB provides comprehensive error definitions for better error handling:
 
-```go
-var (
-    ErrDatabaseNil        // Database connection is nil
-    ErrBeginSQLTx         // Failed to begin SQL transaction
-    ErrBeginCtxTx         // Failed to begin transaction in context
-    ErrExecInTx           // Failed to exec in transaction
-    ErrExecInDB           // Failed to exec in database
-    ErrPingDB             // Failed to ping database
-    ErrPrepareInTx        // Failed to prepare statement in transaction
-    ErrPrepareInDB        // Failed to prepare statement in database
-    ErrQueryInTx          // Failed to query in transaction
-    ErrQueryInDB          // Failed to query in database
-    ErrSavepointName      // Failed to generate savepoint name
-    ErrCreateSavepoint    // Failed to create savepoint
-    ErrCommitTx           // Failed to commit transaction
-    ErrRollbackTx         // Failed to rollback transaction
-    ErrNoTxInContext      // No transaction found in context
-)
-```
+| Error | Meaning |
+|-------|-------------|
+| `ErrDatabaseNil` | Database connection is nil |
+| `ErrBeginSQLTx` | Failed to begin SQL transaction |
+| `ErrBeginCtxTx` | Failed to begin transaction in context |
+| `ErrExecInTx` | Failed to exec in transaction |
+| `ErrExecInDB` | Failed to exec in database |
+| `ErrPingDB` | Failed to ping database |
+| `ErrPrepareInTx` | Failed to prepare statement in transaction |
+| `ErrPrepareInDB` | Failed to prepare statement in database |
+| `ErrQueryInTx` | Failed to query in transaction |
+| `ErrQueryInDB` | Failed to query in database |
+| `ErrSavepointName` | Failed to generate savepoint name |
+| `ErrCreateSavepoint` | Failed to create savepoint |
+| `ErrCommitTx` | Failed to commit transaction |
+| `ErrRollbackTx` | Failed to rollback transaction |
+| `ErrNoTxInContext` | No transaction found in context |
 
 Handle errors gracefully:
 
@@ -319,10 +420,11 @@ sdb, err := smartdb.New(db,
 
 SmartDB is fully thread-safe:
 
-✓ Uses `sync.RWMutex` for transaction state protection  
-✓ Atomic operations for flags and counters  
-✓ Safe concurrent access from multiple goroutines  
-✓ Proper context passing for cancellation signals  
+✅ Context-based isolation: Each transaction operates within its own context  
+✅ Atomic operations for random number generation in savepoint naming  
+✅ Mutex protection in Savepoint for concurrent access  
+✅ Safe concurrent access from multiple goroutines  
+✅ Proper context passing for cancellation signals  
 
 ```go
 // Safe to use from multiple goroutines

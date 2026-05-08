@@ -10,6 +10,7 @@ import (
 
 type mockTxContextKey struct{}
 
+// mockTx is a simple implementation of the Tx interface that captures method calls for testing purposes.
 type mockTx struct {
 	ctx        context.Context
 	query      string
@@ -23,12 +24,14 @@ type mockTx struct {
 	err        error
 }
 
+// Commit marks the transaction as committed and returns any predefined error.
 func (m *mockTx) Commit() error {
 	m.committed = true
 
 	return m.err
 }
 
+// ExecContext captures the query and arguments for testing and returns any predefined result and error.
 func (m *mockTx) ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error) {
 	m.ctx = ctx
 	m.query = query
@@ -37,6 +40,7 @@ func (m *mockTx) ExecContext(ctx context.Context, query string, args ...any) (sq
 	return m.result, m.err
 }
 
+// PrepareContext captures the query for testing and returns any predefined statement and error.
 func (m *mockTx) PrepareContext(ctx context.Context, query string) (*sql.Stmt, error) {
 	m.ctx = ctx
 	m.query = query
@@ -44,6 +48,7 @@ func (m *mockTx) PrepareContext(ctx context.Context, query string) (*sql.Stmt, e
 	return m.stmt, m.err
 }
 
+// QueryContext captures the query and arguments for testing and returns any predefined rows and error.
 func (m *mockTx) QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error) {
 	m.ctx = ctx
 	m.query = query
@@ -52,6 +57,7 @@ func (m *mockTx) QueryContext(ctx context.Context, query string, args ...any) (*
 	return m.rows, m.err
 }
 
+// QueryRowContext captures the query and arguments for testing and returns any predefined row.
 func (m *mockTx) QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row {
 	m.ctx = ctx
 	m.query = query
@@ -60,6 +66,7 @@ func (m *mockTx) QueryRowContext(ctx context.Context, query string, args ...any)
 	return m.row
 }
 
+// Rollback marks the transaction as rolled back and returns any predefined error.
 func (m *mockTx) Rollback() error {
 	m.rolledBack = true
 
@@ -68,6 +75,7 @@ func (m *mockTx) Rollback() error {
 
 var _ smartdb.Tx = (*mockTx)(nil)
 
+// TestTxContext verifies that TxContext can be stored in and retrieved from a context.
 func TestTxContext(t *testing.T) {
 	t.Parallel()
 
@@ -86,6 +94,7 @@ func TestTxContext(t *testing.T) {
 	}
 }
 
+// TestTxContext_EmptyContext verifies that TxFromContext returns nil when no TxContext is in the context.
 func TestTxContext_EmptyContext(t *testing.T) {
 	t.Parallel()
 

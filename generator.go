@@ -8,10 +8,19 @@ import (
 )
 
 const (
+	// savepointNameRandLen defines the number of random bytes used in savepoint name generation.
+	// 8 bytes (64 bits) of randomness provides a very low probability of collision even in
+	// high-concurrency scenarios. This randomness, combined with a timestamp, ensures that
+	// savepoint names are unique across concurrent transactions, which is critical for preventing
+	// SQL naming conflicts in nested transaction scenarios. The total length of the generated
+	// savepoint name is designed to stay within SQL identifier limits while maximizing uniqueness.
 	savepointNameRandLen = 8
 )
 
+// Generator defines the interface for generating unique savepoint names.
 type Generator interface {
+	// SavepointName generates a unique savepoint name that conforms to SQL naming conventions
+	// and can be used with the SAVEPOINT, RELEASE SAVEPOINT, and ROLLBACK TO SAVEPOINT commands.
 	SavepointName() (string, error)
 }
 
@@ -19,6 +28,7 @@ type Generator interface {
 // It uses a combination of timestamp and random bytes to create SQL-compliant names
 // that prevent conflicts in concurrent savepoint creation scenarios.
 type generator struct {
+	// reader is the function used to read random bytes. Typically crypto/rand.Read.
 	reader func([]byte) (int, error)
 }
 
@@ -59,4 +69,5 @@ func (g *generator) SavepointName() (string, error) {
 	return fmt.Sprintf("sp%x%x", time.Now().UnixMicro(), randValue), nil
 }
 
+// Ensure generator implements the Generator interface at compile time.
 var _ Generator = (*generator)(nil)

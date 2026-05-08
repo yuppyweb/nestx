@@ -11,6 +11,13 @@ import (
 )
 
 const (
+	// maxSavepointNameLen defines the maximum allowed length for savepoint names.
+	// This limit is set to 32 characters to ensure compatibility with all major relational
+	// databases, which typically have a maximum identifier length of 63 characters. By keeping
+	// savepoint names well below this limit, we avoid potential issues with name truncation or
+	// conflicts in complex transactions with many nested savepoints. Additionally, the generated
+	// savepoint names are designed to be unique and descriptive while adhering to SQL naming
+	// conventions, which further helps prevent conflicts in concurrent transaction scenarios.
 	maxSavepointNameLen = 32
 )
 
@@ -267,8 +274,11 @@ func (sp *Savepoint) Rollback() error {
 	return nil
 }
 
+// errSavepointIsDone returns a formatted error indicating that the savepoint
+// is already committed or rolled back.
 func (sp *Savepoint) errSavepointIsDone() error {
 	return fmt.Errorf("%w: %s", ErrSavepointIsDone, sp.name)
 }
 
+// Ensure Savepoint implements the Tx interface at compile time.
 var _ Tx = (*Savepoint)(nil)
